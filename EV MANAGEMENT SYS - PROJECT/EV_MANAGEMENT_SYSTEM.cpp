@@ -264,7 +264,11 @@ private:
 
     double dcFastPower = 50.0;
 
-    double pricePerKWh = 15.0;
+    double acNormalRate = 15.0;   // Rs. per kWh
+
+    double acFastRate = 17.0;     // Rs. per kWh
+
+    double dcFastRate = 20.0;     // Rs. per kWh
 
  
 
@@ -886,6 +890,8 @@ public:
 
         double vehiclePower = 0.0;
 
+        double ratePerKWh = 0.0;
+
         string chargingName;
 
  
@@ -895,6 +901,8 @@ public:
             stationPower = acNormalPower;
 
             vehiclePower = vehicle->getMaxACPower();
+
+            ratePerKWh = acNormalRate;
 
             chargingName = "AC Normal";
 
@@ -906,6 +914,8 @@ public:
 
             vehiclePower = vehicle->getMaxACPower();
 
+            ratePerKWh = acFastRate;
+
             chargingName = "AC Fast";
 
         }
@@ -915,6 +925,8 @@ public:
             stationPower = dcFastPower;
 
             vehiclePower = vehicle->getMaxDCPower();
+
+            ratePerKWh = dcFastRate;
 
             chargingName = "DC Fast";
 
@@ -940,7 +952,7 @@ public:
 
  
 
-        double cost = energyRequired * pricePerKWh;
+        double cost = energyRequired * ratePerKWh;
 
  
 
@@ -1020,7 +1032,7 @@ public:
 
             cout << "\n";
 
-            cout << "Rate                : Rs. " << pricePerKWh << " / kWh\n";
+            cout << "Rate                : Rs. " << ratePerKWh << " / kWh\n";
 
             cout << "Total Cost          : Rs. " << cost << "\n";
 

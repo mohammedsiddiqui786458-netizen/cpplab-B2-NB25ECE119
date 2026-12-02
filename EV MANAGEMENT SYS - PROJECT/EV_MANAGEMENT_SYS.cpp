@@ -1,20 +1,12 @@
 #include <iostream>
-
 #include <string>
-
 #include <map>
-
 #include <memory>
-
 #include <iomanip>
-
 #include <algorithm>
-
 #include <cctype>
 
- 
-
-using namespace std;
+ using namespace std;
 
  
 

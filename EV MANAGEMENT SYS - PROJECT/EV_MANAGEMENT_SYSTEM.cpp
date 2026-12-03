@@ -200,6 +200,39 @@ public:
 
 };
 
+// ============================================================
+// CUSTOM VEHICLE - DETAILS ENTERED BY THE USER
+// ============================================================
+class CustomVehicle : public Vehicle {
+
+private:
+
+    double maxACPower;
+
+    double maxDCPower;
+
+public:
+
+    CustomVehicle(string n, double capacity, double charge,
+                  double acPower, double dcPower)
+
+        : Vehicle(n, capacity, charge),
+          maxACPower(acPower), maxDCPower(dcPower) {}
+
+    double getMaxACPower() const override {
+
+        return maxACPower;
+
+    }
+
+    double getMaxDCPower() const override {
+
+        return maxDCPower;
+
+    }
+
+};
+
  
 
 // ============================================================
@@ -243,6 +276,47 @@ string toLowerCase(string text) {
  
 
     return text;
+
+}
+
+// ============================================================
+// INPUT HELPER - READS A VALID NUMBER WITHIN A RANGE
+// ============================================================
+double readNumber(const string& prompt, double minValue,
+                  double maxValue, bool includeMin) {
+
+    while (true) {
+
+        cout << prompt;
+
+        double value;
+
+        if (cin >> value) {
+
+            cin.ignore(10000, '\n');
+
+            bool aboveMin = includeMin ? (value >= minValue)
+                                       : (value > minValue);
+
+            if (aboveMin && value <= maxValue)
+                return value;
+
+        } else {
+
+            cin.clear();
+
+            cin.ignore(10000, '\n');
+
+        }
+
+        if (includeMin)
+            cout << "Invalid value. Enter a number between "
+                 << minValue << " and " << maxValue << ".\n";
+        else
+            cout << "Invalid value. Enter a number greater than "
+                 << minValue << " and up to " << maxValue << ".\n";
+
+    }
 
 }
 
@@ -343,6 +417,49 @@ public:
  
 
         return nullptr;
+
+    }
+
+ 
+
+    // --------------------------------------------------------
+
+    // Add a vehicle that is not stored in the database
+
+    // --------------------------------------------------------
+
+    shared_ptr<Vehicle> addCustomVehicle(const string& model) {
+
+        cout << "\n============================================================\n";
+
+        cout << "               ENTER VEHICLE BATTERY DETAILS\n";
+
+        cout << "============================================================\n";
+
+        cout << "Vehicle : " << model << "\n\n";
+
+        double capacity =
+            readNumber("Battery capacity (kWh)         : ", 0.0, 200.0, false);
+
+        double charge =
+            readNumber("Current charge (0-99 %)        : ", 0.0, 99.0, true);
+
+        double acPower =
+            readNumber("Maximum AC power (kW)          : ", 0.0, 43.0, false);
+
+        double dcPower =
+            readNumber("Maximum DC power (kW)          : ", 0.0, 350.0, false);
+
+        shared_ptr<Vehicle> vehicle =
+            make_shared<CustomVehicle>(model, capacity, charge,
+                                       acPower, dcPower);
+
+        // Remember the vehicle so it can be found again by name.
+        vehicleDatabase[toLowerCase(model)] = vehicle;
+
+        cout << "\nVehicle details saved. You can now use the charging station.\n";
+
+        return vehicle;
 
     }
 
@@ -460,7 +577,9 @@ public:
 
                         cout << "\n1. Try Again";
 
-                        cout << "\n2. Exit";
+                        cout << "\n2. Add Vehicle Details";
+
+                        cout << "\n3. Exit";
 
                         cout << "\nEnter your choice: ";
 
@@ -500,13 +619,21 @@ public:
 
                         if (retryChoice == 2) {
 
+                            return addCustomVehicle(model);
+
+                        }
+
+ 
+
+                        if (retryChoice == 3) {
+
                             return nullptr;
 
                         }
 
  
 
-                        cout << "\nInvalid choice. Please select 1 or 2.\n";
+                        cout << "\nInvalid choice. Please select 1, 2 or 3.\n";
 
                     }
 
@@ -530,7 +657,7 @@ public:
 
     // --------------------------------------------------------
 
-    double chooseTargetPercentage() const {
+    double chooseTargetPercentage(double currentCharge) const {
 
         while (true) {
 
@@ -574,21 +701,20 @@ public:
 
  
 
-            if (choice == 1)
+            if (choice >= 1 && choice <= 3) {
 
-                return 50.0;
+                double target = (choice == 1) ? 50.0
+                              : (choice == 2) ? 80.0 : 100.0;
 
- 
+                if (target > currentCharge)
+                    return target;
 
-            if (choice == 2)
+                cout << "\nTarget percentage must be greater than current charge ("
+                     << currentCharge << "%).\n";
 
-                return 80.0;
+                continue;
 
- 
-
-            if (choice == 3)
-
-                return 100.0;
+            }
 
  
 
@@ -598,7 +724,8 @@ public:
 
  
 
-                cout << "Enter target percentage (21-100): ";
+                cout << "Enter target percentage ("
+                     << static_cast<int>(currentCharge) + 1 << "-100): ";
 
  
 
@@ -618,7 +745,7 @@ public:
 
  
 
-                if (percentage > 20.0 && percentage <= 100.0)
+                if (percentage > currentCharge && percentage <= 100.0)
 
                     return percentage;
 
@@ -1106,7 +1233,7 @@ int main() {
 
     double targetPercentage =
 
-        station.chooseTargetPercentage();
+        station.chooseTargetPercentage(vehicle->getCurrentCharge());
 
  
 
